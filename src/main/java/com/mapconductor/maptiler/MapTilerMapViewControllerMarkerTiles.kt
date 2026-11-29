@@ -41,9 +41,7 @@ internal suspend fun MapTilerMapViewController.renderTiledMarkers(data: List<Mar
  * @param point タップ座標。
  * @return マーカーがタップを消費したら true。
  */
-internal fun MapTilerMapViewController.handleMarkerTap(
-    point: GeoPoint,
-): Boolean {
+internal fun MapTilerMapViewController.handleMarkerTap(point: GeoPoint): Boolean {
     val state = markerTileRenderer?.findMarkerAt(point, holder::toScreenOffset) ?: return false
     // clickable = false のマーカーは透過させる（コアの clickableOnly と同じ方針）。
     if (!state.clickable) return false
