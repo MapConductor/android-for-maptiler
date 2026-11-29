@@ -67,7 +67,8 @@ class MapTilerMapViewSaverTest {
 
     @Test
     fun keepsPresetDesign() {
-        val restored = roundTrip(MapTilerMapViewSaver().createSaver(), MapTilerViewState(MapTilerDesign.StreetsDark, "maptiler-3"))
+        val restored =
+            roundTrip(MapTilerMapViewSaver().createSaver(), MapTilerViewState(MapTilerDesign.StreetsDark, "maptiler-3"))
         assertEquals(MapTilerDesign.StreetsDark, restored.mapDesignType)
     }
 

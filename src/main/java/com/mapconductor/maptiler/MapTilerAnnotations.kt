@@ -21,9 +21,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.mapconductor.compose.info.InfoBubbleEntry
 import com.mapconductor.core.marker.DefaultMarkerIcon
-import com.mapconductor.core.marker.iconRevision
 import com.mapconductor.core.marker.MarkerAnimation
 import com.mapconductor.core.marker.MarkerState
+import com.mapconductor.core.marker.iconRevision
 import com.mapconductor.settings.Settings
 import com.maptiler.maptilersdk.map.MTMapViewController
 import com.maptiler.maptilersdk.map.types.MTPoint

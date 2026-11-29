@@ -77,7 +77,11 @@ class MapTilerGroundImageOverlayRenderer(
     private val zIndexByLayer = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** GroundImage の帯（ラスターの上、ポリゴンの下）。 */
-    private fun stackKey(layerId: String) = MapTilerOverlayStacking.key(OverlayKind.GroundImage, zIndexByLayer[layerId] ?: 0)
+    private fun stackKey(layerId: String) =
+        MapTilerOverlayStacking.key(
+            OverlayKind.GroundImage,
+            zIndexByLayer[layerId] ?: 0,
+        )
 
     private fun addGroundImage(state: GroundImageState): MapTilerGroundImageHandle? {
         val coordinates = state.bounds.toImageCoordinates() ?: return null
