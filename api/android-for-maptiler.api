@@ -224,6 +224,7 @@ final class com.mapconductor.maptiler.PageScript implements com.maptiler.maptile
   public com.mapconductor.maptiler.PageScript(java.lang.String);
   public boolean isPrimitiveReturnType();
   public java.lang.String toJS();
+  public boolean isPromiseReturnType();
 }
 public final class com.mapconductor.maptiler.circle.MapTilerCircleController extends com.mapconductor.core.circle.CircleController<com.mapconductor.maptiler.circle.MapTilerCircleHandle> {
   public com.mapconductor.maptiler.circle.MapTilerCircleController(com.mapconductor.maptiler.circle.MapTilerCircleOverlayRenderer, com.mapconductor.core.circle.CircleManagerInterface<com.mapconductor.maptiler.circle.MapTilerCircleHandle>);

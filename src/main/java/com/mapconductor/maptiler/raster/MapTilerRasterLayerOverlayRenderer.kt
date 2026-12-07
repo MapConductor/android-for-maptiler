@@ -1,8 +1,8 @@
 package com.mapconductor.maptiler.raster
 
+import com.mapconductor.core.circle.CIRCLE_TILE_LAYER_ID
 import com.mapconductor.core.controller.OverlayKind
 import com.mapconductor.core.polygon.POLYGON_TILE_LAYER_ID
-import com.mapconductor.core.circle.CIRCLE_TILE_LAYER_ID
 import com.mapconductor.core.polyline.POLYLINE_TILE_LAYER_ID
 import com.mapconductor.core.raster.RasterHeaderRuleSet
 import com.mapconductor.core.raster.RasterLayerEntityInterface
@@ -65,21 +65,22 @@ class MapTilerRasterLayerOverlayRenderer(
         data: List<RasterLayerOverlayRendererInterface.ChangeParamsInterface<MapTilerRasterLayerHandle>>,
     ): List<MapTilerRasterLayerHandle?> {
         val replaced = mutableListOf<MapTilerRasterLayerHandle?>()
-        val handles = data.map { params ->
-            val prev = params.prev
-            val next = params.current.state
-            if (prev.state.source != next.source) {
-                removeLayer(prev)
-                // Under new ids: the removal above is not applied before the
-                // add below, which then fails with "Source already exists" and
-                // leaves the layer gone. The marker and polygon tiles change
-                // source on every in-place change.
-                addLayer(next, generation = ++replacements).also { replaced += it }
-            } else {
-                updatePaint(prev.layer, next)
-                prev.layer
+        val handles =
+            data.map { params ->
+                val prev = params.prev
+                val next = params.current.state
+                if (prev.state.source != next.source) {
+                    removeLayer(prev)
+                    // Under new ids: the removal above is not applied before the
+                    // add below, which then fails with "Source already exists" and
+                    // leaves the layer gone. The marker and polygon tiles change
+                    // source on every in-place change.
+                    addLayer(next, generation = ++replacements).also { replaced += it }
+                } else {
+                    updatePaint(prev.layer, next)
+                    prev.layer
+                }
             }
-        }
         awaitOnMap(replaced)
         return handles
     }

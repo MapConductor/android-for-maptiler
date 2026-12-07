@@ -1,10 +1,10 @@
 package com.mapconductor.maptiler.marker
 
-import com.mapconductor.core.InternalMapConductorApi
-import com.mapconductor.core.marker.MarkerHitPick
 import androidx.compose.ui.geometry.Offset
+import com.mapconductor.core.InternalMapConductorApi
 import com.mapconductor.core.features.GeoPointInterface
 import com.mapconductor.core.marker.MarkerEntity
+import com.mapconductor.core.marker.MarkerHitPick
 import com.mapconductor.core.marker.MarkerManager
 import com.mapconductor.core.marker.MarkerState
 import com.mapconductor.core.marker.MarkerTileRenderer
@@ -13,10 +13,10 @@ import com.mapconductor.core.raster.RasterLayerSource
 import com.mapconductor.core.raster.RasterLayerState
 import com.mapconductor.core.raster.TileScheme
 import com.mapconductor.core.tileserver.TileServerRegistry
+import java.util.UUID
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sqrt
-import java.util.UUID
 
 /**
  * 大量マーカー（「Bunch of Markers」等）を、他モジュール（maplibre 等）と同じ方式＝

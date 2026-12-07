@@ -95,7 +95,8 @@ class MapTilerPolygonOverlayRenderer(
     private val zIndexByLayer = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** ポリゴンの帯。同じ鍵なら後から足したもの（輪郭）が上。 */
-    private fun stackKey(layerId: String) = MapTilerOverlayStacking.key(OverlayKind.Polygon, zIndexByLayer[layerId] ?: 0)
+    private fun stackKey(layerId: String) =
+        MapTilerOverlayStacking.key(OverlayKind.Polygon, zIndexByLayer[layerId] ?: 0)
 
     private fun addPolygon(state: PolygonState): MapTilerPolygonHandle? {
         val json = buildGeoJson(state) ?: return null

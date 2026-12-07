@@ -86,7 +86,11 @@ class MapTilerPolylineOverlayRenderer(
     private val zIndexByLayer = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** ポリラインの帯。同じ鍵なら後から足したもの（輪郭）が上。 */
-    private fun stackKey(layerId: String) = MapTilerOverlayStacking.key(OverlayKind.Polyline, zIndexByLayer[layerId] ?: 0)
+    private fun stackKey(layerId: String) =
+        MapTilerOverlayStacking.key(
+            OverlayKind.Polyline,
+            zIndexByLayer[layerId] ?: 0,
+        )
 
     private fun addLine(state: PolylineState): MapTilerPolylineHandle? {
         val json = buildGeoJson(state) ?: return null

@@ -1,10 +1,10 @@
 package com.mapconductor.maptiler
 
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
 
 /**
  * [PageLayerWait] returns only once the page's map has every layer, which is

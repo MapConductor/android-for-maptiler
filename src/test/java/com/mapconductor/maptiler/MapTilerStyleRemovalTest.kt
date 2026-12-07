@@ -9,13 +9,13 @@ import com.maptiler.maptilersdk.map.style.MTMapReferenceStyle
 import com.maptiler.maptilersdk.map.style.MTStyle
 import com.maptiler.maptilersdk.map.style.MTStyleError
 import com.maptiler.maptilersdk.map.style.source.MTGeoJSONSource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
 /**
  * 外したソースを同じ id で足し直せること（ポリゴン・円・ラスター等が「一度外すと戻らない」不具合）。
@@ -45,7 +45,9 @@ class MapTilerStyleRemovalTest {
             .invoke(style, MTBridge(executor), CoroutineScope(Dispatchers.Unconfined))
     }
 
-    private fun source() = MTGeoJSONSource.fromJsonString("polygon-source-PG", """{"type":"FeatureCollection","features":[]}""")
+    private fun source() =
+        MTGeoJSONSource
+            .fromJsonString("polygon-source-PG", """{"type":"FeatureCollection","features":[]}""")
 
     /** 不具合の原因: id で外しても MTStyle の記録が残り、同じ id の add が投げる。 */
     @Test
