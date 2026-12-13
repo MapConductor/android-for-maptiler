@@ -424,12 +424,38 @@ public final class com.mapconductor.maptiler.polyline.MapTilerPolylineOverlayRen
 }
 final class com.mapconductor.maptiler.polyline.MapTilerPolylineOverlayRenderer$Companion {
 }
+final class com.mapconductor.maptiler.raster.HeaderInterceptingClient extends android.webkit.WebViewClient {
+  public com.mapconductor.maptiler.raster.HeaderInterceptingClient(android.webkit.WebViewClient);
+  public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView, android.webkit.WebResourceRequest);
+  public boolean shouldOverrideUrlLoading(android.webkit.WebView, android.webkit.WebResourceRequest);
+  public void onPageStarted(android.webkit.WebView, java.lang.String, android.graphics.Bitmap);
+  public void onPageFinished(android.webkit.WebView, java.lang.String);
+  public void onLoadResource(android.webkit.WebView, java.lang.String);
+  public void onReceivedError(android.webkit.WebView, android.webkit.WebResourceRequest, android.webkit.WebResourceError);
+  public void onReceivedHttpError(android.webkit.WebView, android.webkit.WebResourceRequest, android.webkit.WebResourceResponse);
+  public void onReceivedSslError(android.webkit.WebView, android.webkit.SslErrorHandler, android.net.http.SslError);
+  public boolean onRenderProcessGone(android.webkit.WebView, android.webkit.RenderProcessGoneDetail);
+}
+public final class com.mapconductor.maptiler.raster.MapTilerRasterHeaderInjector {
+  public static final com.mapconductor.maptiler.raster.MapTilerRasterHeaderInjector INSTANCE;
+  public final void attach(android.view.View);
+  public final void detach(android.view.View);
+  public final synchronized void apply(java.util.List<com.mapconductor.core.raster.RasterLayerState>, java.lang.Object);
+  public final synchronized void remove(java.lang.Object);
+}
 public final class com.mapconductor.maptiler.raster.MapTilerRasterLayerController extends com.mapconductor.core.raster.RasterLayerController<com.mapconductor.maptiler.raster.MapTilerRasterLayerHandle> {
   public com.mapconductor.maptiler.raster.MapTilerRasterLayerController(com.mapconductor.core.raster.RasterLayerManagerInterface<com.mapconductor.maptiler.raster.MapTilerRasterLayerHandle>, com.mapconductor.maptiler.raster.MapTilerRasterLayerOverlayRenderer);
   public com.mapconductor.maptiler.raster.MapTilerRasterLayerController(com.mapconductor.core.raster.RasterLayerManagerInterface, com.mapconductor.maptiler.raster.MapTilerRasterLayerOverlayRenderer, int, kotlin.jvm.internal.DefaultConstructorMarker);
   public com.mapconductor.maptiler.raster.MapTilerRasterLayerOverlayRenderer getRenderer();
+  public java.lang.Object add(java.util.List<com.mapconductor.core.raster.RasterLayerState>, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object update(com.mapconductor.core.raster.RasterLayerState, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object upsert(com.mapconductor.core.raster.RasterLayerState, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object removeById(java.lang.String, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public java.lang.Object clear(kotlin.coroutines.Continuation<? super kotlin.Unit>);
+  public void destroy();
   public final void reapply();
   public com.mapconductor.core.raster.RasterLayerOverlayRendererInterface getRenderer();
+  public java.lang.Object update(java.lang.Object, kotlin.coroutines.Continuation);
 }
 public final class com.mapconductor.maptiler.raster.MapTilerRasterLayerHandle {
   public com.mapconductor.maptiler.raster.MapTilerRasterLayerHandle(java.lang.String, java.lang.String, com.maptiler.maptilersdk.map.style.source.MTRasterTileSource, com.maptiler.maptilersdk.map.style.layer.raster.MTRasterLayer);

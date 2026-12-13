@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
 import com.mapconductor.compose.CollectAndRenderOverlays
 import com.mapconductor.compose.MapViewScope
@@ -48,6 +49,7 @@ import com.mapconductor.core.marker.MarkerDrawOrder
 import com.mapconductor.core.marker.MarkerRenderingSupportKey
 import com.mapconductor.core.marker.MarkerTilingOptions
 import com.mapconductor.core.marker.rememberMarkerDrawOrderFrame
+import com.mapconductor.maptiler.raster.MapTilerRasterHeaderInjector
 import com.maptiler.maptilersdk.events.MTEvent
 import com.maptiler.maptilersdk.map.MTMapOptions
 import com.maptiler.maptilersdk.map.MTMapView
@@ -300,6 +302,11 @@ fun MapTilerMapSurface(
         val coroutineScope = rememberCoroutineScope()
         val cameraQueryInFlight = remember { AtomicBoolean(false) }
         var mapReady by remember(mtController) { mutableStateOf(false) }
+        // ラスタのヘッダは WebView の要求を横取りして載せる。その WebView を探す根。
+        val hostView = LocalView.current
+        DisposableEffect(hostView) {
+            onDispose { MapTilerRasterHeaderInjector.detach(hostView) }
+        }
 
         DisposableEffect(mtController) {
             mtController.delegate =
@@ -320,6 +327,7 @@ fun MapTilerMapSurface(
                         mutations.onStyleLoaded()
                         // 重なり順の帯の順（下から）に足し直す。
                         mtController.style?.let { MapTilerOverlayStacking.reset(it) }
+                        MapTilerRasterHeaderInjector.attach(hostView)
                         controller.reapplyRasterLayers()
                         controller.reapplyGroundImages()
                         controller.reapplyPolygons()
