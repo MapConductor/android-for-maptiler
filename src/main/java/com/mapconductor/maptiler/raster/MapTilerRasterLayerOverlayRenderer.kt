@@ -4,7 +4,6 @@ import com.mapconductor.core.circle.CIRCLE_TILE_LAYER_ID
 import com.mapconductor.core.controller.OverlayKind
 import com.mapconductor.core.polygon.POLYGON_TILE_LAYER_ID
 import com.mapconductor.core.polyline.POLYLINE_TILE_LAYER_ID
-import com.mapconductor.core.raster.RasterHeaderRuleSet
 import com.mapconductor.core.raster.RasterLayerEntityInterface
 import com.mapconductor.core.raster.RasterLayerOverlayRendererInterface
 import com.mapconductor.core.raster.RasterLayerSource
@@ -41,9 +40,6 @@ class MapTilerRasterLayerOverlayRenderer(
     override val coroutine: CoroutineScope = CoroutineScope(Dispatchers.Main),
 ) : RasterLayerOverlayRendererInterface<MapTilerRasterLayerHandle> {
     /**
-     * MapTiler Android は WebView(MapLibre GL JS) 越しにタイルを取るため、
-     * ネイティブ側からリクエストヘッダを差し替える口が無い。
-     *
      * Returns once the layers are on the page's map, so `onAdded` of the
      * layer -- and of the polygons and markers drawn into it as tiles --
      * comes after they are (see [com.mapconductor.maptiler.PageLayerWait]).
@@ -52,10 +48,7 @@ class MapTilerRasterLayerOverlayRenderer(
         data: List<RasterLayerOverlayRendererInterface.AddParamsInterface>,
     ): List<MapTilerRasterLayerHandle?> {
         val handles =
-            data.map {
-                RasterHeaderRuleSet.warnUnsupported(provider = "MapTiler", state = it.state)
-                addLayer(it.state)
-            }
+            data.map { addLayer(it.state) }
         awaitOnMap(handles)
         return handles
     }
