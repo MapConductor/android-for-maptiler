@@ -19,7 +19,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
-import com.mapconductor.compose.CollectAndRenderOverlays
 import com.mapconductor.compose.MapViewScope
 import com.mapconductor.compose.circle.LocalCircleCollector
 import com.mapconductor.compose.groundimage.LocalGroundImageCollector
@@ -38,6 +37,7 @@ import com.mapconductor.core.map.LocalMapOverlayRegistry
 import com.mapconductor.core.map.LocalMapServiceRegistry
 import com.mapconductor.core.map.LocalMapViewController
 import com.mapconductor.core.map.MapCameraPosition
+import com.mapconductor.core.map.MapViewBinder
 import com.mapconductor.core.map.MapViewStyle
 import com.mapconductor.core.map.MapViewStyleEffect
 import com.mapconductor.core.map.StyleMutationStore
@@ -243,17 +243,24 @@ fun MapTilerMapSurface(
             onDispose { state.serviceRegistry.remove(MarkerRenderingSupportKey) }
         }
 
+        val overlayScope = remember { MapTilerMapViewScope() }
+        val registry = remember(overlayScope) { overlayScope.buildRegistry() }
+
+        // This provider builds its view itself rather than going through
+        // MapViewBase; what the view does with its controller is the same shared
+        // binder every provider uses.
+        val binder = remember(state, overlayScope, registry) { MapViewBinder(state, overlayScope, registry) }
+        val bindingScope = rememberCoroutineScope()
+
         // MTMapView destroys its WebView itself; the controller (tile-server
         // routes, overlay managers, its coroutine scope) is ours to free. Keyed
         // like the WebView, so a design change frees the one it replaces.
         DisposableEffect(controller) {
             onDispose {
-                controller.destroy()
-                // No MapViewBase here to do it: the state (which the app keeps) must
-                // not hold on to the destroyed controller and its overlays. Only if
-                // it is still the attached one -- after a design change the new
+                // The state (which the app keeps) lets go of it only if it is
+                // still the attached one -- after a design change the new
                 // controller is attached before this runs.
-                state.detachController(controller)
+                binder.destroy(controller)
             }
         }
 
@@ -262,9 +269,6 @@ fun MapTilerMapSurface(
         // 書くと、しきい値未満の件数でもタイル経路に落ちてマーカーが 1 つも描かれない。
         controller.markerTilingOptions = markerTiling ?: MarkerTilingOptions.Default
 
-        // This provider builds its view itself rather than going through
-        // MapViewBase, so the shared gesture dispatch has to be wired here.
-        //
         // 読み込み完了フラグを key にするだけでなく、**完了までは呼ばない**。
         // これらは JS ブリッジ経由で `map` を触るので、ページ準備前に送ると
         // WebView のコンソールに `Uncaught ReferenceError: map is not defined` が出る。
@@ -272,13 +276,13 @@ fun MapTilerMapSurface(
         val mapLoaded by controller.mapLoaded.collectAsState()
         LaunchedEffect(controller, state.uiSettings, mapLoaded) {
             if (!mapLoaded) return@LaunchedEffect
-            controller.applyUISettings(state.uiSettings)
+            binder.applyUISettings(controller)
         }
 
         // 範囲制限も JS ブリッジ経由なので、ページ読み込み完了フラグを key に含める。
         LaunchedEffect(controller, cameraRestriction, mapLoaded) {
             if (!mapLoaded) return@LaunchedEffect
-            controller.setCameraRestriction(cameraRestriction)
+            binder.applyCameraRestriction(controller, cameraRestriction)
         }
 
         val options =
@@ -409,8 +413,6 @@ fun MapTilerMapSurface(
             onDispose { mtController.delegate = null }
         }
 
-        val overlayScope = remember { MapTilerMapViewScope() }
-        val registry = remember(overlayScope) { overlayScope.buildRegistry() }
         val markers by controller.markers.collectAsState()
         val bubbles by overlayScope.bubbleFlow.collectAsState()
 
@@ -476,47 +478,9 @@ fun MapTilerMapSurface(
 
         // 地図の準備完了後にラスターレイヤ／ポリラインの合成・描画を駆動する。
         if (mapReady) {
-            CollectAndRenderOverlays(registry = registry, controller = controller)
-
-            DisposableEffect(controller) {
-                overlayScope.rasterLayerCollector.setUpdateHandler { rasterLayerState ->
-                    if (controller.hasRasterLayer(rasterLayerState)) {
-                        controller.updateRasterLayer(rasterLayerState)
-                    }
-                }
-                overlayScope.polylineCollector.setUpdateHandler { polylineState ->
-                    if (controller.hasPolyline(polylineState)) {
-                        controller.updatePolyline(polylineState)
-                    }
-                }
-                overlayScope.polygonCollector.setUpdateHandler { polygonState ->
-                    if (controller.hasPolygon(polygonState)) {
-                        controller.updatePolygon(polygonState)
-                    }
-                }
-                overlayScope.circleCollector.setUpdateHandler { circleState ->
-                    if (controller.hasCircle(circleState)) {
-                        controller.updateCircle(circleState)
-                    }
-                }
-                overlayScope.groundImageCollector.setUpdateHandler { groundImageState ->
-                    if (controller.hasGroundImage(groundImageState)) {
-                        controller.updateGroundImage(groundImageState)
-                    }
-                }
-                overlayScope.markerCollector.setUpdateHandler { markerState ->
-                    if (controller.hasMarker(markerState)) {
-                        controller.updateMarker(markerState)
-                    }
-                }
-                onDispose {
-                    overlayScope.rasterLayerCollector.setUpdateHandler(null)
-                    overlayScope.polylineCollector.setUpdateHandler(null)
-                    overlayScope.polygonCollector.setUpdateHandler(null)
-                    overlayScope.circleCollector.setUpdateHandler(null)
-                    overlayScope.groundImageCollector.setUpdateHandler(null)
-                    overlayScope.markerCollector.setUpdateHandler(null)
-                }
+            DisposableEffect(binder, controller) {
+                binder.bindOverlays(controller, bindingScope)
+                onDispose { binder.unbindOverlays() }
             }
         }
     }
