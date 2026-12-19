@@ -249,7 +249,7 @@ fun MapTilerMapSurface(
         // This provider builds its view itself rather than going through
         // MapViewBase; what the view does with its controller is the same shared
         // binder every provider uses.
-        val binder = remember(state, overlayScope, registry) { MapViewBinder(state, overlayScope, registry) }
+        val binder = remember(overlayScope, registry) { MapViewBinder(overlayScope, registry) }
         val bindingScope = rememberCoroutineScope()
 
         // MTMapView destroys its WebView itself; the controller (tile-server
@@ -260,7 +260,7 @@ fun MapTilerMapSurface(
                 // The state (which the app keeps) lets go of it only if it is
                 // still the attached one -- after a design change the new
                 // controller is attached before this runs.
-                binder.destroy(controller)
+                binder.destroy(controller, state)
             }
         }
 
@@ -276,7 +276,7 @@ fun MapTilerMapSurface(
         val mapLoaded by controller.mapLoaded.collectAsState()
         LaunchedEffect(controller, state.uiSettings, mapLoaded) {
             if (!mapLoaded) return@LaunchedEffect
-            binder.applyUISettings(controller)
+            binder.applyUISettings(controller, state.uiSettings)
         }
 
         // 範囲制限も JS ブリッジ経由なので、ページ読み込み完了フラグを key に含める。
