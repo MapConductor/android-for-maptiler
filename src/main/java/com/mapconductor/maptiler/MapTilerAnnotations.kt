@@ -20,6 +20,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.mapconductor.compose.info.InfoBubbleEntry
+import com.mapconductor.compose.info.composableContent
 import com.mapconductor.core.marker.DefaultMarkerIcon
 import com.mapconductor.core.marker.MarkerAnimation
 import com.mapconductor.core.marker.MarkerState
@@ -240,7 +241,7 @@ internal fun MapTilerInfoBubbleOverlay(
         offset = mtOffset,
         anchor = alignmentForAnchor(entry.tailOffset),
     ) {
-        entry.content()
+        entry.composableContent()
     }
 }
 
