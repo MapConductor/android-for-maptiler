@@ -132,6 +132,7 @@ public interface com.mapconductor.maptiler.MapTilerMapViewControllerInterface ex
 public final class com.mapconductor.maptiler.MapTilerMapViewControllerInterface$DefaultImpls {
   public static void setCameraRestriction(com.mapconductor.maptiler.MapTilerMapViewControllerInterface, com.mapconductor.core.map.CameraRestriction);
   public static void applyUISettings(com.mapconductor.maptiler.MapTilerMapViewControllerInterface, com.mapconductor.core.map.MapUISettings);
+  public static kotlin.jvm.functions.Function0<kotlin.Unit> addMapClickObserver(com.mapconductor.maptiler.MapTilerMapViewControllerInterface, kotlin.jvm.functions.Function1<? super com.mapconductor.core.features.GeoPoint, kotlin.Unit>);
 }
 public final class com.mapconductor.maptiler.MapTilerMapViewControllerMarkerTilesKt {
   public static final com.mapconductor.maptiler.marker.MapTilerMarkerTileRenderer tileRenderer(com.mapconductor.maptiler.MapTilerMapViewController);
