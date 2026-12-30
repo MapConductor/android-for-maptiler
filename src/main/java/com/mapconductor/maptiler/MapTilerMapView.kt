@@ -301,7 +301,10 @@ fun MapTilerMapSurface(
         val onClick by rememberUpdatedState(onMapClick)
         // The map click goes through the controller, as on every other
         // provider, so its map click observers hear it too.
-        remember(controller) { controller.setMapClickListener { point -> onClick?.invoke(point) } }
+        DisposableEffect(controller) {
+            controller.setMapClickListener { point -> onClick?.invoke(point) }
+            onDispose { controller.setMapClickListener(null) }
+        }
         val onMove by rememberUpdatedState(onCameraMove)
         val onMoveStart by rememberUpdatedState(onCameraMoveStart)
         val onMoveEnd by rememberUpdatedState(onCameraMoveEnd)
