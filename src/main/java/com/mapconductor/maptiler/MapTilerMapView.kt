@@ -299,6 +299,9 @@ fun MapTilerMapSurface(
         val currentState by rememberUpdatedState(state)
         val onLoaded by rememberUpdatedState(onMapLoaded)
         val onClick by rememberUpdatedState(onMapClick)
+        // The map click goes through the controller, as on every other
+        // provider, so its map click observers hear it too.
+        remember(controller) { controller.setMapClickListener { point -> onClick?.invoke(point) } }
         val onMove by rememberUpdatedState(onCameraMove)
         val onMoveStart by rememberUpdatedState(onCameraMoveStart)
         val onMoveEnd by rememberUpdatedState(onCameraMoveEnd)
@@ -359,7 +362,7 @@ fun MapTilerMapSurface(
                                                 controller.handleMarkerTap(point)
                                             }.getOrDefault(false)
                                         if (!markerHit && !controller.dispatchOverlayTap(point)) {
-                                            onClick?.invoke(point)
+                                            controller.emitMapClick(point)
                                         }
                                     }
                                 }
